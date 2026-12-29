@@ -3,6 +3,7 @@ import {
   formatStopOutput,
   formatScreenshotOutput,
   getCommandHelp,
+  main,
   TOP_HELP,
   parseConsoleArgs,
   parseNetworkArgs,
@@ -161,5 +162,37 @@ describe("formatScreenshotOutput", () => {
   it("includes file path in output", () => {
     const output = formatScreenshotOutput("./shot.png");
     expect(output).toContain("./shot.png");
+  });
+});
+
+describe("top-level --help", () => {
+  it("documents owned tab isolation and authenticated browser workflow", async () => {
+    let output = "";
+    const stdout = {
+      write(chunk: string | Uint8Array): boolean {
+        output +=
+          typeof chunk === "string" ? chunk : Buffer.from(chunk).toString();
+        return true;
+      },
+    };
+
+    await main({ argv: ["--help"], stdout });
+
+    expect(output).toContain("CHROME_DEVTOOLS_AXI_OWNER_ID");
+    expect(output).toContain(
+      "SESSION isolates bridges; OWNER_ID isolates tab ownership.",
+    );
+    expect(output).toContain("CHROME_DEVTOOLS_AXI_ISOLATED_CONTEXT");
+    expect(output).toContain(
+      "With BROWSER_URL, AUTO_CONNECT, or USER_DATA_DIR, owned new",
+    );
+    expect(output).toContain("authenticated_browser_workflow:");
+    expect(output).toContain("For an already signed-in site");
+    expect(output).toContain(
+      "newpage <url> --background; selectpage <owned-id>; snapshot.",
+    );
+    expect(output).toContain(
+      "closepage <owned-id> when finished. Do not stop a shared browser.",
+    );
   });
 });
