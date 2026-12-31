@@ -179,10 +179,14 @@ describe("top-level --help", () => {
     await main({ argv: ["--help"], stdout });
 
     expect(output).toContain("CHROME_DEVTOOLS_AXI_OWNER_ID");
+    expect(output).toContain("8-200 chars:");
+    expect(output).toContain("[A-Za-z0-9._:-]");
     expect(output).toContain(
       "SESSION isolates bridges; OWNER_ID isolates tab ownership.",
     );
+    expect(output).toContain("CHROME_DEVTOOLS_AXI_REQUIRE_OWNER");
     expect(output).toContain("CHROME_DEVTOOLS_AXI_ISOLATED_CONTEXT");
+    expect(output).toContain("or 0 to reuse the default profile context.");
     expect(output).toContain(
       "With BROWSER_URL, AUTO_CONNECT, or USER_DATA_DIR, owned new",
     );

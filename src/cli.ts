@@ -98,11 +98,15 @@ environment:
                                     run at once without colliding. Connection mode and profile are
                                     unchanged. Defaults to "default" (port 9224, legacy state paths).
                                     e.g. CHROME_DEVTOOLS_AXI_SESSION=worker-1
-  CHROME_DEVTOOLS_AXI_OWNER_ID      Explicit task identity for owned tabs, e.g. herdr-workspace-task.
+  CHROME_DEVTOOLS_AXI_OWNER_ID      Explicit task identity for owned tabs (8-200 chars:
+                                    [A-Za-z0-9._:-]), e.g. herdr-workspace-task.
                                     Set before page actions; keep it stable through closepage.
                                     SESSION isolates bridges; OWNER_ID isolates tab ownership.
+  CHROME_DEVTOOLS_AXI_REQUIRE_OWNER Set to 1 to require a valid CHROME_DEVTOOLS_AXI_OWNER_ID
+                                    for page actions (pages stays readable when set).
   CHROME_DEVTOOLS_AXI_ISOLATED_CONTEXT
-                                    Set to 1 to force a separate context without existing logins.
+                                    Set to 1 to force a separate context without existing logins,
+                                    or 0 to reuse the default profile context.
                                     With BROWSER_URL, AUTO_CONNECT, or USER_DATA_DIR, owned new
                                     tabs otherwise reuse the connected default profile context.
   CHROME_DEVTOOLS_AXI_BROWSER_URL   Connect to an existing Chrome instance instead of launching one.
@@ -392,13 +396,18 @@ examples:
 
   // Page management
   pages: `usage: chrome-devtools-axi pages
-List all open pages/tabs in the browser.
+List all open pages/tabs in the browser (never changes selection).
+On a shared browser, output includes user and other tasks' tabs;
+never select or modify tabs owned by someone else.
 
 examples:
   chrome-devtools-axi pages`,
 
   newpage: `usage: chrome-devtools-axi newpage <url> [--background] [--full] [--no-snapshot] [--timeout <ms>]
 Open a new tab and navigate to a URL.
+With CHROME_DEVTOOLS_AXI_OWNER_ID, owned tabs open in the background and
+reuse existing logins for BROWSER_URL, AUTO_CONNECT=1, or USER_DATA_DIR
+unless CHROME_DEVTOOLS_AXI_ISOLATED_CONTEXT=1 is set.
 
 args:
   <url>  URL to open (required)
@@ -417,6 +426,8 @@ examples:
 
   selectpage: `usage: chrome-devtools-axi selectpage <id> [--full] [--no-snapshot]
 Switch to a tab by page ID.
+With CHROME_DEVTOOLS_AXI_OWNER_ID or CHROME_DEVTOOLS_AXI_REQUIRE_OWNER=1,
+only tabs created by the same owner ID can be selected.
 
 args:
   <id>  Page ID from the pages command (required)
@@ -431,6 +442,7 @@ examples:
 
   closepage: `usage: chrome-devtools-axi closepage <id>
 Close a tab by page ID. The last open page cannot be closed.
+On a shared browser, close only your own tab ID instead of running stop.
 
 args:
   <id>  Page ID from the pages command (required)

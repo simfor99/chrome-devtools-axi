@@ -63,6 +63,29 @@ describe("getCommandHelp", () => {
     expect(help).toContain("--full");
   });
 
+  it("documents owned tab isolation and login reuse in page command help", () => {
+    const pagesHelp = getCommandHelp("pages");
+    expect(pagesHelp).toContain("never changes selection");
+    expect(pagesHelp).toContain(
+      "never select or modify tabs owned by someone else",
+    );
+
+    const newpageHelp = getCommandHelp("newpage");
+    expect(newpageHelp).toContain("CHROME_DEVTOOLS_AXI_OWNER_ID");
+    expect(newpageHelp).toContain("reuse existing logins");
+    expect(newpageHelp).toContain("CHROME_DEVTOOLS_AXI_ISOLATED_CONTEXT=1");
+
+    const selectpageHelp = getCommandHelp("selectpage");
+    expect(selectpageHelp).toContain("CHROME_DEVTOOLS_AXI_OWNER_ID");
+    expect(selectpageHelp).toContain("CHROME_DEVTOOLS_AXI_REQUIRE_OWNER=1");
+    expect(selectpageHelp).toContain("only tabs created by the same owner ID");
+
+    const closepageHelp = getCommandHelp("closepage");
+    expect(closepageHelp).toContain(
+      "close only your own tab ID instead of running stop",
+    );
+  });
+
   it("returns null for unknown command", () => {
     const help = getCommandHelp("nonexistent");
     expect(help).toBeNull();
